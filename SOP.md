@@ -481,7 +481,110 @@ crontab -l | grep -v "update-subscription" | crontab -
 
 ---
 
-## 十、快速参考卡
+## 十、proxy-cli 命令行工具
+
+### 10.1 工具简介
+
+`proxy-cli.py` 是一个交互式命令行工具，提供节点管理、测速、切换等功能。
+
+### 10.2 基本用法
+
+```bash
+# 查看帮助
+python3 /root/proxy_find/proxy-cli.py --help
+
+# 列出所有节点并测速
+python3 /root/proxy_find/proxy-cli.py list
+
+# 选择指定节点（按序号）
+python3 /root/proxy_find/proxy-cli.py select 3
+
+# 自动选择最快节点
+python3 /root/proxy_find/proxy-cli.py auto
+
+# 查看当前状态
+python3 /root/proxy_find/proxy-cli.py status
+
+# 切换代理/直连模式
+python3 /root/proxy_find/proxy-cli.py toggle
+
+# 更新订阅
+python3 /root/proxy_find/proxy-cli.py update
+```
+
+### 10.3 命令详解
+
+#### list - 列出节点并测速
+
+```bash
+$ python3 /root/proxy_find/proxy-cli.py list
+正在获取节点列表...
+正在测速 (90 个节点)，请稍候...
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+序号  延迟    节点名称
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[1]   223ms ✓  🇸🇬新加坡3 | 高速专线-hy2
+[2]   234ms ✓  🇸🇬新加坡4 | 高速专线-hy2
+[3]   296ms    🇯🇵日本东京01-0.1倍 | 电信联通推荐
+...
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+当前节点: 🇸🇬新加坡3 | 高速专线-hy2
+可用节点: 78/90
+```
+
+- 节点按延迟从低到高排序
+- `✓` 标记表示延迟 < 500ms
+- `timeout` 表示节点不可用
+
+#### select - 选择节点
+
+```bash
+$ python3 /root/proxy_find/proxy-cli.py select 1
+✓ 已切换到: 🇸🇬新加坡3 | 高速专线-hy2
+```
+
+#### auto - 自动选择最快节点
+
+```bash
+$ python3 /root/proxy_find/proxy-cli.py auto
+正在测速并选择最快节点...
+✓ 已自动选择最快节点: 🇸🇬新加坡3 | 高速专线-hy2 (223ms)
+```
+
+#### status - 查看状态
+
+```bash
+$ python3 /root/proxy_find/proxy-cli.py status
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+服务状态: 运行中 (PID: 77165)
+当前节点: 🇸🇬新加坡3 | 高速专线-hy2
+代理模式: 代理
+HTTP 代理: http://127.0.0.1:7890
+SOCKS 代理: socks5://127.0.0.1:7891
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
+
+#### toggle - 切换代理/直连
+
+```bash
+$ python3 /root/proxy_find/proxy-cli.py toggle
+✓ 已切换到直连模式
+
+$ python3 /root/proxy_find/proxy-cli.py toggle
+✓ 已切换到代理模式
+```
+
+#### update - 更新订阅
+
+```bash
+$ python3 /root/proxy_find/proxy-cli.py update
+正在更新订阅...
+✓ 订阅更新成功，共 92 个节点
+```
+
+---
+
+## 十一、快速参考卡
 
 ```bash
 # ========== 服务管理 ==========
@@ -489,20 +592,18 @@ systemctl status mihomo      # 查看状态
 systemctl restart mihomo     # 重启服务
 journalctl -u mihomo -f      # 查看日志
 
+# ========== proxy-cli 工具 ==========
+python3 /root/proxy_find/proxy-cli.py list     # 列出节点并测速
+python3 /root/proxy_find/proxy-cli.py select 1 # 选择第1个节点
+python3 /root/proxy_find/proxy-cli.py auto     # 自动选择最快
+python3 /root/proxy_find/proxy-cli.py status   # 查看状态
+python3 /root/proxy_find/proxy-cli.py toggle   # 切换代理/直连
+python3 /root/proxy_find/proxy-cli.py update   # 更新订阅
+
 # ========== 代理使用 ==========
 export http_proxy=http://127.0.0.1:7890
 export https_proxy=http://127.0.0.1:7890
 unset http_proxy https_proxy
-
-# ========== 订阅管理 ==========
-/root/proxy_find/scripts/update-subscription.sh  # 更新订阅
-
-# ========== 节点切换 ==========
-# 查看节点
-curl -s http://127.0.0.1:9090/proxies/♻️%20自动选择 | python3 -c "import sys,json; print('\n'.join(json.load(sys.stdin).get('all',[])))"
-
-# 切换节点
-curl -X PUT http://127.0.0.1:9090/proxies/🚀%20节点选择 -H "Content-Type: application/json" -d '{"name":"节点名称"}'
 
 # ========== 故障排查 ==========
 /root/proxy_find/scripts/status.sh              # 检查状态
@@ -517,7 +618,7 @@ systemctl daemon-reload
 
 ---
 
-## 十一、联系与资源
+## 十二、联系与资源
 
 - **Mihomo 项目**: https://github.com/MetaCubeX/mihomo
 - **Mihomo Wiki**: https://wiki.metacubex.one
