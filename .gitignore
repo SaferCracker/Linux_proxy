@@ -1,0 +1,13 @@
+# 二进制文件
+bin/mihomo
+
+# 配置文件 (包含敏感信息)
+config/config.yaml
+config/subscription.txt
+config/subscription_raw.txt
+config/Country.mmdb
+
+# 运行时文件
+*.pid
+*.log
+cache.db

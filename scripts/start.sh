@@ -1,0 +1,51 @@
+#!/bin/bash
+# 启动 mihomo 代理服务
+
+BIN_DIR="/root/proxy_find/bin"
+CONFIG_DIR="/root/proxy_find/config"
+CONFIG_FILE="$CONFIG_DIR/config.yaml"
+PID_FILE="/root/proxy_find/mihomo.pid"
+LOG_FILE="/root/proxy_find/mihomo.log"
+
+# 检查配置文件
+if [ ! -f "$CONFIG_FILE" ]; then
+    echo "错误: 配置文件不存在"
+    echo "请先运行: ./scripts/update-subscription.sh <订阅链接>"
+    exit 1
+fi
+
+# 停止已运行的实例
+if [ -f "$PID_FILE" ]; then
+    OLD_PID=$(cat "$PID_FILE")
+    if kill -0 "$OLD_PID" 2>/dev/null; then
+        echo "停止旧进程 (PID: $OLD_PID)..."
+        kill "$OLD_PID"
+        sleep 1
+    fi
+    rm -f "$PID_FILE"
+fi
+
+# 启动 mihomo
+echo "启动 mihomo..."
+cd "$CONFIG_DIR"
+nohup "$BIN_DIR/mihomo" -d "$CONFIG_DIR" > "$LOG_FILE" 2>&1 &
+echo $! > "$PID_FILE"
+
+sleep 2
+
+if kill -0 $(cat "$PID_FILE") 2>/dev/null; then
+    echo "mihomo 已启动 (PID: $(cat $PID_FILE))"
+    echo "日志文件: $LOG_FILE"
+    echo ""
+    echo "代理地址:"
+    echo "  HTTP:  http://127.0.0.1:7890"
+    echo "  SOCKS: socks5://127.0.0.1:7891"
+    echo ""
+    echo "设置环境变量:"
+    echo "  export http_proxy=http://127.0.0.1:7890"
+    echo "  export https_proxy=http://127.0.0.1:7890"
+    echo "  export all_proxy=socks5://127.0.0.1:7891"
+else
+    echo "启动失败，请检查日志: $LOG_FILE"
+    exit 1
+fi

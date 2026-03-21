@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -sL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest | grep -o '\"tag_name\": \"[^\"]*' | cut -d'\"' -f4)",
+      "Bash(curl -sL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest 2>/dev/null | grep tag_name || echo \"v1.19.0\")",
+      "Bash(cd /root/proxy_find/bin && curl -L -o mihomo.gz \"https://github.com/MetaCubeX/mihomo/releases/download/v1.19.0/mihomo-linux-arm64-v1.19.0.gz\" && gunzip mihomo.gz && chmod +x mihomo && ./mihomo -v)",
+      "Bash(chmod +x /root/proxy_find/scripts/*.sh)",
+      "Bash(/root/proxy_find/scripts/update-subscription.sh \"https://dash.xn--cp3a08l.com/api/v1/pq/8628b8020438e2b46dcd228c01543d19\")",
+      "Bash(chmod +x /root/proxy_find/scripts/convert-subscription.py && /root/proxy_find/scripts/update-subscription.sh)",
+      "Bash(/root/proxy_find/scripts/start.sh)",
+      "Bash(/root/proxy_find/scripts/status.sh)",
+      "Bash(/root/proxy_find/scripts/stop.sh && curl -L -o /root/proxy_find/config/Country.mmdb \"https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb\")",
+      "Bash(curl -x http://127.0.0.1:7890 -s --connect-timeout 10 https://www.google.com -o /dev/null -w \"HTTP状态: %{http_code}\\\\n\" && curl -x http://127.0.0.1:7890 -s --connect-timeout 10 https://api.ipify.org && echo \"\")",
+      "Bash(cp /root/proxy_find/scripts/mihomo.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable mihomo && systemctl start mihomo)",
+      "Bash(systemctl status:*)",
+      "Bash(cp /root/proxy_find/scripts/mihomo.service /etc/systemd/system/ && systemctl daemon-reload && systemctl restart mihomo && sleep 2 && systemctl status mihomo --no-pager)",
+      "Bash(pkill -f mihomo; sleep 1; systemctl restart mihomo && sleep 2 && systemctl status mihomo --no-pager)",
+      "Bash(systemctl start:*)",
+      "Bash(git init:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}
