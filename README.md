@@ -407,12 +407,33 @@ systemctl restart mihomo
 ### proxy-cli 工具
 
 ```bash
+# 交互式切换节点（推荐）
+python3 /root/proxy_find/proxy-cli.py switch
+
+# 其他命令
 python3 /root/proxy_find/proxy-cli.py list     # 列出节点并测速
 python3 /root/proxy_find/proxy-cli.py select 1 # 选择第 1 个节点
 python3 /root/proxy_find/proxy-cli.py auto     # 自动选择最快
 python3 /root/proxy_find/proxy-cli.py status   # 查看状态
 python3 /root/proxy_find/proxy-cli.py toggle   # 切换代理/直连
 python3 /root/proxy_find/proxy-cli.py update   # 更新订阅
+```
+
+**switch 命令示例：**
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  节点列表
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[ 1]  120ms ✓    香港 01
+[ 2]  150ms ✓    香港 02
+[ 3]  timeout     日本 01
+[ 4]  200ms ✓    新加坡 01 ←
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+当前节点: 新加坡 01
+可用节点: 3/4
+
+请输入节点编号 (回车取消): 1
+✓ 已切换到: 香港 01
 ```
 
 ### API 方式
@@ -526,7 +547,7 @@ systemctl restart mihomo
 journalctl -u mihomo -f
 
 # ========== proxy-cli ==========
-python3 /root/proxy_find/proxy-cli.py list
+python3 /root/proxy_find/proxy-cli.py switch   # 交互式切换
 python3 /root/proxy_find/proxy-cli.py auto
 python3 /root/proxy_find/proxy-cli.py status
 

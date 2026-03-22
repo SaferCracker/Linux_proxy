@@ -437,6 +437,75 @@ def cmd_toggle(args):
         return 1
 
 
+def cmd_switch(args):
+    """交互式切换节点：列出节点 -> 选择数字 -> 切换"""
+    print("正在获取节点列表...")
+
+    nodes = get_proxy_nodes()
+    if isinstance(nodes, dict) and "error" in nodes:
+        print(f"错误: {nodes['error']}")
+        return 1
+
+    if not nodes:
+        print("未找到任何节点")
+        return 1
+
+    current = get_current_proxy()
+
+    print(f"正在测速 ({len(nodes)} 个节点)，请稍候...")
+
+    delays = test_all_delays(nodes)
+
+    # 按延迟排序（timeout 排最后）
+    sorted_nodes = sorted(
+        nodes,
+        key=lambda x: (delays.get(x) is None, delays.get(x) or 99999)
+    )
+
+    print_header("节点列表")
+
+    # 统计可用节点
+    available = sum(1 for d in delays.values() if d is not None)
+
+    for i, name in enumerate(sorted_nodes, 1):
+        print_table_row(i, delays.get(name), name, current)
+
+    print("━" * 60)
+    print(f"当前节点: {current}")
+    print(f"可用节点: {available}/{len(nodes)}")
+
+    # 交互式选择
+    print()
+    try:
+        choice = input("请输入节点编号 (回车取消): ").strip()
+        if not choice:
+            print("已取消")
+            return 0
+
+        index = int(choice)
+        if index < 1 or index > len(sorted_nodes):
+            print(f"错误: 序号必须在 1-{len(sorted_nodes)} 之间")
+            return 1
+
+        proxy_name = sorted_nodes[index - 1]
+        print(f"正在切换到: {proxy_name}")
+        success, error = select_proxy(proxy_name)
+
+        if success:
+            print(f"✓ 已切换到: {proxy_name}")
+            return 0
+        else:
+            print(f"✗ 切换失败: {error}")
+            return 1
+
+    except ValueError:
+        print("错误: 请输入有效的数字序号")
+        return 1
+    except KeyboardInterrupt:
+        print("\n已取消")
+        return 0
+
+
 def cmd_update(args):
     """更新订阅"""
     print("正在更新订阅...")
@@ -460,12 +529,13 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 示例:
-  %(prog)s list              列出所有节点并测速
-  %(prog)s select 3          选择第 3 个节点
-  %(prog)s auto              自动选择最快节点
-  %(prog)s status            查看当前状态
-  %(prog)s toggle            切换代理/直连模式
-  %(prog)s update            更新订阅
+  %(prog)s switch           交互式切换节点（推荐）
+  %(prog)s list             列出所有节点并测速
+  %(prog)s select 3         选择第 3 个节点
+  %(prog)s auto             自动选择最快节点
+  %(prog)s status           查看当前状态
+  %(prog)s toggle           切换代理/直连模式
+  %(prog)s update           更新订阅
 """
     )
 
@@ -480,6 +550,9 @@ def main():
 
     # auto 命令
     subparsers.add_parser("auto", help="自动选择最快节点")
+
+    # switch 命令
+    subparsers.add_parser("switch", help="交互式切换节点（推荐）")
 
     # status 命令
     subparsers.add_parser("status", help="查看当前状态")
@@ -500,6 +573,7 @@ def main():
         "list": cmd_list,
         "select": cmd_select,
         "auto": cmd_auto,
+        "switch": cmd_switch,
         "status": cmd_status,
         "toggle": cmd_toggle,
         "update": cmd_update,
