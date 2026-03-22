@@ -76,10 +76,39 @@ install_deps() {
     esac
 }
 
+# 下载文件（带进度显示）
+download_with_progress() {
+    local url="$1"
+    local output="$2"
+    local description="$3"
+
+    echo -e "${GREEN}[INFO]${NC} 下载: $description"
+    echo -e "       URL: $url"
+
+    # 使用 wget 显示进度条
+    if wget --progress=bar:force -O "$output" "$url" 2>&1; then
+        echo ""
+        return 0
+    else
+        echo ""
+        return 1
+    fi
+}
+
 # 获取最新版本号
 get_latest_version() {
-    curl -s https://api.github.com/repos/MetaCubeX/mihomo/releases/latest | \
-        grep '"tag_name"' | sed -E 's/.*"([^"]+)".*/\1/'
+    echo -e "${GREEN}[INFO]${NC} 获取最新版本信息..."
+
+    local version
+    version=$(curl -s --connect-timeout 10 https://api.github.com/repos/MetaCubeX/mihomo/releases/latest | \
+        grep '"tag_name"' | sed -E 's/.*"([^"]+)".*/\1/')
+
+    if [ -z "$version" ]; then
+        echo -e "${YELLOW}[WARN]${NC} 无法获取最新版本，使用默认版本 v1.19.0"
+        echo "v1.19.0"
+    else
+        echo "$version"
+    fi
 }
 
 # 下载 mihomo
@@ -89,20 +118,45 @@ download_mihomo() {
     local filename="mihomo-linux-${arch}-${version}.gz"
     local download_url="https://github.com/MetaCubeX/mihomo/releases/download/${version}/${filename}"
 
-    info "下载 mihomo ${version} (${arch})..."
-
     mkdir -p "$BIN_DIR"
 
-    # 下载
-    wget -q -O /tmp/mihomo.gz "$download_url" || error "下载失败"
+    echo ""
+    echo -e "${GREEN}[STEP]${NC} 下载 mihomo ${version} (${arch})"
 
-    # 解压
-    gunzip -f /tmp/mihomo.gz
-    chmod +x /tmp/mihomo
-    mv /tmp/mihomo "$BIN_DIR/mihomo"
+    # 尝试下载，带重试
+    local retry=0
+    local max_retry=3
 
-    info "mihomo 安装完成: $BIN_DIR/mihomo"
-    "$BIN_DIR/mihomo" -v
+    while [ $retry -lt $max_retry ]; do
+        if download_with_progress "$download_url" "/tmp/mihomo.gz" "mihomo 核心程序"; then
+            # 验证文件
+            if [ -f "/tmp/mihomo.gz" ] && [ -s "/tmp/mihomo.gz" ]; then
+                # 解压
+                echo -e "${GREEN}[INFO]${NC} 解压文件..."
+                gunzip -f /tmp/mihomo.gz
+                chmod +x /tmp/mihomo
+                mv /tmp/mihomo "$BIN_DIR/mihomo"
+
+                info "mihomo 安装完成: $BIN_DIR/mihomo"
+                "$BIN_DIR/mihomo" -v
+                return 0
+            fi
+        fi
+
+        retry=$((retry + 1))
+        if [ $retry -lt $max_retry ]; then
+            echo -e "${YELLOW}[WARN]${NC} 下载失败，正在重试 ($retry/$max_retry)..."
+            sleep 2
+        fi
+    done
+
+    error "下载失败，请检查网络连接或手动下载
+
+手动下载方法:
+  1. 访问 https://github.com/MetaCubeX/mihomo/releases/latest
+  2. 下载对应架构的文件: mihomo-linux-${arch}-${version}.gz
+  3. 解压并放置到: $BIN_DIR/mihomo
+  4. 执行: chmod +x $BIN_DIR/mihomo"
 }
 
 # 下载 GeoIP 数据库
@@ -110,10 +164,18 @@ download_mmdb() {
     local mmdb_url="https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb"
     local mmdb_file="$CONFIG_DIR/Country.mmdb"
 
-    info "下载 GeoIP 数据库..."
-
     mkdir -p "$CONFIG_DIR"
-    wget -q -O "$mmdb_file" "$mmdb_url" || warn "GeoIP 数据库下载失败，可稍后手动下载"
+
+    echo ""
+    echo -e "${GREEN}[STEP]${NC} 下载 GeoIP 数据库"
+
+    if download_with_progress "$mmdb_url" "$mmdb_file" "GeoIP 数据库 (~9MB)"; then
+        info "GeoIP 数据库下载完成"
+    else
+        warn "GeoIP 数据库下载失败，可稍后手动下载:
+  URL: $mmdb_url
+  保存到: $mmdb_file"
+    fi
 }
 
 # 创建目录结构
