@@ -22,12 +22,14 @@
 │   ├── subscription_raw.txt      # 原始订阅数据
 │   └── Country.mmdb              # GeoIP 数据库 (9MB)
 ├── scripts/
+│   ├── install.sh                # 一键安装脚本
 │   ├── mihomo.service            # systemd 服务文件
 │   ├── update-subscription.sh    # 订阅更新脚本
 │   ├── convert-subscription.py   # 订阅格式转换脚本
 │   ├── start.sh                  # 手动启动脚本
 │   ├── stop.sh                   # 手动停止脚本
 │   └── status.sh                 # 状态检查脚本
+├── proxy-cli.py                  # 命令行管理工具
 ├── mihomo.log                    # 运行日志
 ├── mihomo.pid                    # 进程 PID
 └── README.md                     # 使用说明
@@ -35,7 +37,64 @@
 
 ---
 
-## 二、服务操作
+## 二、快速部署
+
+### 2.1 一键安装
+
+在新服务器上执行以下命令即可完成部署：
+
+```bash
+# 下载并运行安装脚本
+curl -fsSL https://raw.githubusercontent.com/SaferCracker/Linux_proxy/main/scripts/install.sh | bash
+```
+
+或者：
+
+```bash
+# 克隆仓库
+git clone https://github.com/SaferCracker/Linux_proxy.git /root/proxy_find
+cd /root/proxy_find
+
+# 运行安装脚本
+bash scripts/install.sh
+```
+
+### 2.2 安装后配置
+
+安装完成后，执行以下步骤：
+
+```bash
+# 1. 添加订阅链接
+echo 'https://your-subscription-url' > /root/proxy_find/config/subscription.txt
+
+# 2. 更新订阅
+/root/proxy_find/scripts/update-subscription.sh
+
+# 3. 启动服务
+systemctl start mihomo
+
+# 4. 验证服务状态
+python3 /root/proxy_find/proxy-cli.py status
+```
+
+### 2.3 安装脚本功能
+
+安装脚本会自动完成以下操作：
+
+| 步骤 | 说明 |
+|------|------|
+| 检测系统架构 | 支持 x86_64 (amd64) 和 aarch64 (arm64) |
+| 安装依赖 | curl, wget, ca-certificates |
+| 下载 mihomo | 从 GitHub Releases 下载最新版本 |
+| 下载 GeoIP | meta-rules-dat 数据库 |
+| 创建配置文件 | 默认 config.yaml |
+| 创建脚本 | 订阅更新、服务管理脚本 |
+| 安装 proxy-cli | 命令行管理工具 |
+| 配置 systemd | 创建并启用 mihomo 服务 |
+
+---
+
+## 三、服务操作
 
 ### 2.1 服务管理 (推荐方式)
 
@@ -84,7 +143,7 @@ systemctl disable mihomo
 
 ---
 
-## 三、代理使用方式
+## 四、代理使用方式
 
 ### 3.1 代理地址
 
@@ -174,7 +233,7 @@ systemctl restart docker
 
 ---
 
-## 四、订阅管理
+## 五、订阅管理
 
 ### 4.1 更新订阅
 
@@ -214,7 +273,7 @@ crontab -l | grep -v "update-subscription" | crontab -
 
 ---
 
-## 五、节点切换
+## 六、节点切换
 
 ### 5.1 通过 API 查看节点
 
@@ -260,7 +319,7 @@ curl -X GET "http://127.0.0.1:9090/group/🚀%20节点选择/delay?timeout=5000&
 
 ---
 
-## 六、配置文件说明
+## 七、配置文件说明
 
 ### 6.1 主配置文件 (config.yaml)
 
@@ -325,7 +384,7 @@ curl -X PUT http://127.0.0.1:9090/configs -H "Content-Type: application/json" -d
 
 ---
 
-## 七、故障排查
+## 八、故障排查
 
 ### 7.1 服务无法启动
 
@@ -391,7 +450,7 @@ python3 /root/proxy_find/scripts/convert-subscription.py /root/proxy_find/config
 
 ---
 
-## 八、升级程序
+## 九、升级程序
 
 ### 8.1 检查新版本
 
@@ -428,7 +487,7 @@ systemctl start mihomo
 
 ---
 
-## 九、完全卸载
+## 十、完全卸载
 
 ### 9.1 停止并禁用服务
 
@@ -481,7 +540,7 @@ crontab -l | grep -v "update-subscription" | crontab -
 
 ---
 
-## 十、proxy-cli 命令行工具
+## 十一、proxy-cli 命令行工具
 
 ### 10.1 工具简介
 
@@ -584,7 +643,7 @@ $ python3 /root/proxy_find/proxy-cli.py update
 
 ---
 
-## 十一、快速参考卡
+## 十二、快速参考卡
 
 ```bash
 # ========== 服务管理 ==========
@@ -618,7 +677,7 @@ systemctl daemon-reload
 
 ---
 
-## 十二、联系与资源
+## 十三、联系与资源
 
 - **Mihomo 项目**: https://github.com/MetaCubeX/mihomo
 - **Mihomo Wiki**: https://wiki.metacubex.one
