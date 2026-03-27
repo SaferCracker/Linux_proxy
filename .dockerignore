@@ -1,0 +1,36 @@
+# Git
+.git
+.gitignore
+
+# Claude
+.claude
+
+# Logs and temp files
+*.log
+*.pid
+mihomo.log
+mihomo.pid
+
+# Raw subscription data
+config/subscription_raw.txt
+config/subscription.txt
+
+# Keep config.yaml as template
+# config/config.yaml
+
+# Documentation
+*.md
+!README.md
+
+# Scripts not needed in Docker
+scripts/install.sh
+scripts/start.sh
+scripts/stop.sh
+scripts/status.sh
+scripts/update-subscription.sh
+scripts/mihomo.service
+
+# Root scripts
+start.sh
+update.sh
+proxy-cli.py

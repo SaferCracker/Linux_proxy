@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  mihomo:
+    build: .
+    image: proxy_find:latest
+    container_name: mihomo-proxy
+    restart: unless-stopped
+    environment:
+      - SUBSCRIPTION_URL=${SUBSCRIPTION_URL}
+      - SECRET=${SECRET:-proxy123}
+      - TZ=${TZ:-Asia/Shanghai}
+    ports:
+      - "7890:7890"   # HTTP/SOCKS 代理端口
+      - "9090:9090"   # Web 管理面板
+    volumes:
+      - ./config:/app/config
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:9090"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s

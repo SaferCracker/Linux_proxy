@@ -23,12 +23,81 @@
 │   └── mihomo.service
 ├── start.sh                # 快速启动脚本
 ├── update.sh               # 更新脚本
-└── proxy-cli.py            # 命令行管理工具
+├── proxy-cli.py            # 命令行管理工具
+├── Dockerfile              # Docker 构建文件
+├── docker-compose.yml      # Docker Compose 配置
+└── docker-entrypoint.sh    # Docker 入口脚本
 ```
 
 ---
 
-## 一、快速启动（推荐）
+## 一、Docker 部署（推荐）
+
+### 方式一：使用 Docker Compose（推荐）
+
+```bash
+# 克隆项目
+git clone https://github.com/SaferCracker/Linux_proxy.git /root/proxy_find
+cd /root/proxy_find
+
+# 设置订阅链接并启动
+SUBSCRIPTION_URL="https://your-subscription-url" docker-compose up -d
+```
+
+### 方式二：使用 Docker 命令
+
+```bash
+# 构建镜像
+cd /root/proxy_find
+docker build -t proxy_find .
+
+# 启动容器
+docker run -d \
+  --name mihomo-proxy \
+  --restart unless-stopped \
+  -e SUBSCRIPTION_URL="https://your-subscription-url" \
+  -e SECRET="proxy123" \
+  -p 7890:7890 \
+  -p 9090:9090 \
+  proxy_find
+```
+
+### Docker 环境变量
+
+| 变量 | 说明 | 默认值 |
+|------|------|--------|
+| SUBSCRIPTION_URL | 订阅链接（必填） | - |
+| SECRET | 管理面板密钥 | proxy123 |
+| TZ | 时区 | Asia/Shanghai |
+
+### Docker 端口
+
+| 端口 | 说明 |
+|------|------|
+| 7890 | HTTP/SOCKS 混合代理端口 |
+| 9090 | Web 管理面板端口 |
+
+### Docker 常用命令
+
+```bash
+# 查看日志
+docker logs -f mihomo-proxy
+
+# 重启服务
+docker restart mihomo-proxy
+
+# 停止服务
+docker-compose down
+
+# 更新订阅（重启容器即可）
+docker restart mihomo-proxy
+```
+
+---
+
+## 二、本地部署
+
+### 快速启动
 
 克隆项目后，一条命令启动代理：
 
@@ -52,7 +121,7 @@ cd /root/proxy_find
 
 ---
 
-## 二、更新组件
+## 三、更新组件
 
 ```bash
 # 更新全部组件
@@ -70,7 +139,7 @@ cd /root/proxy_find
 
 ---
 
-## 三、命令行管理工具
+## 四、命令行管理工具
 
 ```bash
 # 交互式切换节点（推荐）
@@ -98,7 +167,7 @@ python3 proxy-cli.py update
 
 ---
 
-## 四、Web 管理面板
+## 五、Web 管理面板
 
 面板已内置，启动后直接访问：`http://服务器IP:9090/ui`
 
@@ -137,7 +206,7 @@ curl -X PUT http://127.0.0.1:9090/configs \
 
 ---
 
-## 五、服务管理
+## 六、服务管理
 
 ### systemd 命令
 
@@ -153,7 +222,7 @@ journalctl -u mihomo -f      # 实时日志
 
 ---
 
-## 六、代理使用
+## 七、代理使用
 
 ### 终端临时使用
 
@@ -206,7 +275,7 @@ systemctl daemon-reload && systemctl restart docker
 
 ---
 
-## 七、故障排查
+## 八、故障排查
 
 ### 服务无法启动
 
@@ -249,7 +318,7 @@ cat /root/proxy_find/config/subscription_raw.txt | head -5
 
 ---
 
-## 八、升级与卸载
+## 九、升级与卸载
 
 ### 升级
 
@@ -276,7 +345,10 @@ sed -i '/https_proxy/d' ~/.bashrc
 ## 快速参考
 
 ```bash
-# ========== 启动 ==========
+# ========== Docker 部署（推荐）==========
+SUBSCRIPTION_URL="订阅URL" docker-compose up -d
+
+# ========== 本地部署启动 ==========
 ./start.sh "订阅URL"
 
 # ========== 更新 ==========
