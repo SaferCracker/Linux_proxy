@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # API 基础地址
 API_URL = "http://127.0.0.1:9090"
+API_SECRET = "proxy123"  # 与 config.yaml 中的 secret 一致
 
 # 主代理组名称
 MAIN_SELECTOR = "🚀 节点选择"
@@ -35,6 +36,8 @@ def api_request(path, method="GET", data=None):
     """发送 API 请求"""
     url = f"{API_URL}{path}"
     headers = {"Content-Type": "application/json"}
+    if API_SECRET:
+        headers["Authorization"] = f"Bearer {API_SECRET}"
 
     try:
         if data:
@@ -328,7 +331,9 @@ def cmd_list(args):
 
 
 def cmd_select(args):
-    """选择指定节点"""
+    """选择指定节点（先显示列表再选择）"""
+    print("正在获取节点列表...")
+
     nodes = get_proxy_nodes()
     if isinstance(nodes, dict) and "error" in nodes:
         print(f"错误: {nodes['error']}")
@@ -338,19 +343,61 @@ def cmd_select(args):
         print("未找到任何节点")
         return 1
 
-    # 解析序号
-    try:
-        index = int(args.index)
-        if index < 1 or index > len(nodes):
-            print(f"错误: 序号必须在 1-{len(nodes)} 之间")
+    current = get_current_proxy()
+
+    print(f"正在测速 ({len(nodes)} 个节点)，请稍候...")
+
+    delays = test_all_delays(nodes)
+
+    # 按延迟排序（timeout 排最后）
+    sorted_nodes = sorted(
+        nodes,
+        key=lambda x: (delays.get(x) is None, delays.get(x) or 99999)
+    )
+
+    print_header("节点列表")
+
+    # 统计可用节点
+    available = sum(1 for d in delays.values() if d is not None)
+
+    for i, name in enumerate(sorted_nodes, 1):
+        print_table_row(i, delays.get(name), name, current)
+
+    print("━" * 60)
+    print(f"当前节点: {current}")
+    print(f"可用节点: {available}/{len(nodes)}")
+
+    # 解析序号参数或交互输入
+    if args.index:
+        try:
+            index = int(args.index)
+            if index < 1 or index > len(sorted_nodes):
+                print(f"\n错误: 序号必须在 1-{len(sorted_nodes)} 之间")
+                return 1
+        except ValueError:
+            print("\n错误: 请输入有效的数字序号")
             return 1
-    except ValueError:
-        print("错误: 请输入有效的数字序号")
-        return 1
+    else:
+        # 交互式输入
+        print()
+        try:
+            choice = input("请输入节点编号 (回车取消): ").strip()
+            if not choice:
+                print("已取消")
+                return 0
+            index = int(choice)
+            if index < 1 or index > len(sorted_nodes):
+                print(f"错误: 序号必须在 1-{len(sorted_nodes)} 之间")
+                return 1
+        except ValueError:
+            print("错误: 请输入有效的数字序号")
+            return 1
+        except KeyboardInterrupt:
+            print("\n已取消")
+            return 0
 
-    proxy_name = nodes[index - 1]
-
-    print(f"正在切换到: {proxy_name}")
+    proxy_name = sorted_nodes[index - 1]
+    print(f"\n正在切换到: {proxy_name}")
     success, error = select_proxy(proxy_name)
 
     if success:
@@ -545,8 +592,8 @@ def main():
     subparsers.add_parser("list", help="列出所有节点并测速")
 
     # select 命令
-    select_parser = subparsers.add_parser("select", help="选择指定节点")
-    select_parser.add_argument("index", help="节点序号")
+    select_parser = subparsers.add_parser("select", help="选择指定节点（可指定序号或交互选择）")
+    select_parser.add_argument("index", nargs="?", help="节点序号（可选，不填则交互选择）")
 
     # auto 命令
     subparsers.add_parser("auto", help="自动选择最快节点")
