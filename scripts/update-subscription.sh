@@ -2,7 +2,9 @@
 # 订阅更新脚本 - 支持 v2ray 链接格式转换
 # 用法: ./update-subscription.sh <订阅链接>
 
-CONFIG_DIR="/root/proxy_find/config"
+# 自动检测项目目录
+PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+CONFIG_DIR="$PROJECT_DIR/config"
 SUBSCRIPTION_FILE="$CONFIG_DIR/subscription.txt"
 CONFIG_FILE="$CONFIG_DIR/config.yaml"
 RAW_FILE="$CONFIG_DIR/subscription_raw.txt"
@@ -27,7 +29,7 @@ if curl -fsSL "$SUBSCRIPTION_URL" -o "$RAW_FILE"; then
     echo "订阅下载成功，正在转换配置..."
 
     # 调用 Python 转换脚本
-    if /root/proxy_find/scripts/convert-subscription.py "$RAW_FILE" "$CONFIG_FILE"; then
+    if "$PROJECT_DIR/scripts/convert-subscription.py" "$RAW_FILE" "$CONFIG_FILE"; then
         echo "订阅更新成功: $CONFIG_FILE"
         echo "更新时间: $(date)"
         exit 0

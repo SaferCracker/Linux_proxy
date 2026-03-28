@@ -1,11 +1,13 @@
 #!/bin/bash
 # 启动 mihomo 代理服务
 
-BIN_DIR="/root/proxy_find/bin"
-CONFIG_DIR="/root/proxy_find/config"
+# 自动检测项目目录
+PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+BIN_DIR="$PROJECT_DIR/bin"
+CONFIG_DIR="$PROJECT_DIR/config"
 CONFIG_FILE="$CONFIG_DIR/config.yaml"
-PID_FILE="/root/proxy_find/mihomo.pid"
-LOG_FILE="/root/proxy_find/mihomo.log"
+PID_FILE="$PROJECT_DIR/mihomo.pid"
+LOG_FILE="$PROJECT_DIR/mihomo.log"
 
 # 检查配置文件
 if [ ! -f "$CONFIG_FILE" ]; then

@@ -6,7 +6,8 @@
 
 set -e
 
-PROJECT_DIR="/root/proxy_find"
+# 自动检测项目目录
+PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
 CONFIG_DIR="$PROJECT_DIR/config"
 
 # 颜色定义

@@ -27,8 +27,8 @@ AUTO_SELECTOR = "♻️ 自动选择"
 DELAY_TIMEOUT = 5000  # 毫秒
 DELAY_URL = "http://www.gstatic.com/generate_204"
 
-# 项目路径
-PROJECT_DIR = "/root/proxy_find"
+# 项目路径（自动检测）
+PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 PID_FILE = os.path.join(PROJECT_DIR, "mihomo.pid")
 
 

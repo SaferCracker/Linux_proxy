@@ -1,7 +1,9 @@
 #!/bin/bash
 # 检查 mihomo 状态
 
-PID_FILE="/root/proxy_find/mihomo.pid"
+# 自动检测项目目录
+PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+PID_FILE="$PROJECT_DIR/mihomo.pid"
 
 if [ -f "$PID_FILE" ]; then
     PID=$(cat "$PID_FILE")

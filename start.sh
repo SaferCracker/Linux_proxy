@@ -6,7 +6,8 @@
 
 set -e
 
-PROJECT_DIR="/root/proxy_find"
+# 自动检测项目目录（脚本所在目录即为项目根目录）
+PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
 CONFIG_DIR="$PROJECT_DIR/config"
 SUBSCRIPTION_FILE="$CONFIG_DIR/subscription.txt"
 CONFIG_FILE="$CONFIG_DIR/config.yaml"
@@ -81,7 +82,23 @@ fi
 # 安装 systemd 服务
 if [ ! -f /etc/systemd/system/mihomo.service ]; then
     echo -e "${GREEN}[INFO]${NC} 安装 systemd 服务..."
-    cp "$PROJECT_DIR/scripts/mihomo.service" /etc/systemd/system/
+    cat > /etc/systemd/system/mihomo.service << EOF
+[Unit]
+Description=Mihomo Proxy Service
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=$PROJECT_DIR/config
+ExecStart=$PROJECT_DIR/bin/mihomo -d $PROJECT_DIR/config
+ExecReload=/bin/kill -HUP \$MAINPID
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
     systemctl daemon-reload
     systemctl enable mihomo
 fi

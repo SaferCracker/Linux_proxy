@@ -11,12 +11,12 @@
 ### 目录结构
 
 ```
-/root/proxy_find/
-├── bin/mihomo              # 代理核心程序（已包含）
+proxy_find/                     # 可克隆到任意目录
+├── bin/mihomo              # 代理核心程序（已包含，支持离线部署）
 ├── config/
 │   ├── config.yaml         # 主配置文件
 │   ├── subscription.txt    # 订阅链接
-│   ├── Country.mmdb        # GeoIP 数据库
+│   ├── Country.mmdb        # GeoIP 数据库（已包含，支持离线部署）
 │   └── ui/                 # Web 管理面板（已包含）
 ├── scripts/
 │   ├── convert-subscription.py
@@ -29,6 +29,8 @@
 └── docker-entrypoint.sh    # Docker 入口脚本
 ```
 
+> **离线部署支持**：项目已包含 mihomo 二进制、GeoIP 数据库和 Web UI，克隆后无需额外下载即可部署。
+
 ---
 
 ## 一、Docker 部署（推荐）
@@ -36,9 +38,9 @@
 ### 方式一：使用 Docker Compose（推荐）
 
 ```bash
-# 克隆项目
-git clone https://github.com/SaferCracker/Linux_proxy.git /root/proxy_find
-cd /root/proxy_find
+# 克隆项目（可克隆到任意目录）
+git clone https://github.com/SaferCracker/Linux_proxy.git ~/proxy_find
+cd ~/proxy_find
 
 # 设置订阅链接并启动
 SUBSCRIPTION_URL="https://your-subscription-url" docker-compose up -d
@@ -48,7 +50,7 @@ SUBSCRIPTION_URL="https://your-subscription-url" docker-compose up -d
 
 ```bash
 # 构建镜像
-cd /root/proxy_find
+cd ~/proxy_find
 docker build -t proxy_find .
 
 # 启动容器
@@ -102,13 +104,15 @@ docker restart mihomo-proxy
 克隆项目后，一条命令启动代理：
 
 ```bash
-# 克隆项目
-git clone https://github.com/SaferCracker/Linux_proxy.git /root/proxy_find
-cd /root/proxy_find
+# 克隆项目（可克隆到任意目录）
+git clone https://github.com/SaferCracker/Linux_proxy.git ~/proxy_find
+cd ~/proxy_find
 
 # 启动代理（输入订阅链接）
 ./start.sh "https://your-subscription-url"
 ```
+
+> **注意**：项目支持克隆到任意目录，脚本会自动检测路径。
 
 启动成功后：
 
