@@ -5,8 +5,10 @@
 config/config.yaml
 config/subscription.txt
 config/subscription_raw.txt
-config/Country.mmdb
 config/cache.db
+
+# GeoIP 数据库 - 纳入版本控制以支持离线部署
+# config/Country.mmdb
 
 # 运行时文件
 *.pid

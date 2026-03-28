@@ -37,14 +37,16 @@ fi
 # 保存订阅链接
 echo "$SUBSCRIPTION_URL" > "$SUBSCRIPTION_FILE"
 
-# 下载 GeoIP 数据库
-if [ ! -f "$GEOIP_FILE" ]; then
+# 检查 GeoIP 数据库（离线部署时已包含）
+if [ ! -f "$GEOIP_FILE" ] || [ ! -s "$GEOIP_FILE" ]; then
     echo -e "${YELLOW}[INFO]${NC} 下载 GeoIP 数据库..."
     curl -fsSL -o "$GEOIP_FILE" \
         "https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb" \
         || curl -fsSL -o "$GEOIP_FILE" \
         "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb" \
         || echo -e "${YELLOW}[WARN]${NC} GeoIP 下载失败，将使用空文件"
+else
+    echo -e "${GREEN}[INFO]${NC} GeoIP 数据库已存在，跳过下载"
 fi
 
 # 下载订阅

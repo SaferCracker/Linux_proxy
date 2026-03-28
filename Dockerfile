@@ -19,6 +19,7 @@ RUN mkdir -p /app/config /app/bin /app/scripts
 # 复制文件
 COPY bin/mihomo /app/bin/mihomo
 COPY config/ui /app/config/ui
+COPY config/Country.mmdb /app/config/Country.mmdb
 COPY scripts/convert-subscription.py /app/scripts/
 COPY docker-entrypoint.sh /app/
 
