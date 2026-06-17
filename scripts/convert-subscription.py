@@ -229,6 +229,8 @@ mode: rule
 log-level: info
 ipv6: false
 external-controller: 127.0.0.1:9090
+external-ui: ui
+secret: proxy123
 
 # DNS 设置
 dns:
