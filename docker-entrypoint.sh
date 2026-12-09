@@ -61,15 +61,14 @@ if [ ! -s "$RAW_FILE" ]; then
     exit 1
 fi
 
-# 转换订阅为配置
+# 转换订阅为配置（Mihomo API 监听 127.0.0.1:9091，9090 由 ui-proxy 接管）
 echo -e "${GREEN}[INFO]${NC} 生成配置文件..."
-python3 /app/scripts/convert-subscription.py "$RAW_FILE" "$CONFIG_FILE"
+EXTERNAL_CONTROLLER="127.0.0.1:9091" SECRET="${SECRET:-proxy123}" \
+    python3 /app/scripts/convert-subscription.py "$RAW_FILE" "$CONFIG_FILE"
 
-# 添加面板配置
-sed -i '/^external-controller:/a external-ui: ui\nsecret: "'"$SECRET"'"' "$CONFIG_FILE" 2>/dev/null || true
-
-# 确保 external-controller 允许外部访问
-sed -i 's/external-controller: 127.0.0.1:9090/external-controller: 0.0.0.0:9090/' "$CONFIG_FILE"
+# 启动 9090 UI 反向代理与订阅更新服务
+echo -e "${GREEN}[INFO]${NC} 启动 9090 UI 代理服务..."
+python3 /app/scripts/ui-proxy.py &
 
 # 启动 mihomo
 echo -e "${GREEN}[INFO]${NC} 启动代理服务..."

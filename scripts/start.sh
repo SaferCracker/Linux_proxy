@@ -8,6 +8,8 @@ CONFIG_DIR="$PROJECT_DIR/config"
 CONFIG_FILE="$CONFIG_DIR/config.yaml"
 PID_FILE="$PROJECT_DIR/mihomo.pid"
 LOG_FILE="$PROJECT_DIR/mihomo.log"
+UI_PROXY_PID_FILE="$PROJECT_DIR/ui-proxy.pid"
+UI_PROXY_LOG_FILE="$PROJECT_DIR/ui-proxy.log"
 
 # 检查配置文件
 if [ ! -f "$CONFIG_FILE" ]; then
@@ -27,11 +29,27 @@ if [ -f "$PID_FILE" ]; then
     rm -f "$PID_FILE"
 fi
 
+# 停止已运行的 UI 反代实例
+if [ -f "$UI_PROXY_PID_FILE" ]; then
+    OLD_UI_PID=$(cat "$UI_PROXY_PID_FILE")
+    if kill -0 "$OLD_UI_PID" 2>/dev/null; then
+        kill "$OLD_UI_PID"
+        sleep 1
+    fi
+    rm -f "$UI_PROXY_PID_FILE"
+fi
+
 # 启动 mihomo
 echo "启动 mihomo..."
 cd "$CONFIG_DIR"
 nohup "$BIN_DIR/mihomo" -d "$CONFIG_DIR" > "$LOG_FILE" 2>&1 &
 echo $! > "$PID_FILE"
+
+# 启动 9090 UI 反向代理与订阅更新服务
+if [ -f "$PROJECT_DIR/scripts/ui-proxy.py" ]; then
+    nohup python3 "$PROJECT_DIR/scripts/ui-proxy.py" > "$UI_PROXY_LOG_FILE" 2>&1 &
+    echo $! > "$UI_PROXY_PID_FILE"
+fi
 
 sleep 2
 

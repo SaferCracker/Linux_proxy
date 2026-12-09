@@ -4,6 +4,7 @@
 支持: vless, vmess, trojan, ss, hysteria2
 """
 
+import os
 import sys
 import re
 import json
@@ -215,6 +216,9 @@ def generate_config(proxies):
     # 获取代理名称列表
     proxy_names = [p['name'] for p in proxies]
 
+    external_controller = os.environ.get("EXTERNAL_CONTROLLER", "127.0.0.1:9091")
+    secret = os.environ.get("SECRET", "proxy123")
+
     config = f'''# Mihomo 配置文件
 # 生成时间: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 # 代理数量: {len(proxies)}
@@ -228,9 +232,29 @@ bind-address: '*'
 mode: rule
 log-level: info
 ipv6: false
-external-controller: 127.0.0.1:9090
+external-controller: {external_controller}
 external-ui: ui
-secret: proxy123
+secret: {json.dumps(secret, ensure_ascii=False)}
+
+# TUN 设置（保持开启，其他项目依赖，勿关）
+tun:
+  enable: true
+  device: Meta
+  stack: gVisor
+  dns-hijack:
+    - '0.0.0.0:53'
+  auto-route: true
+  auto-detect-interface: true
+
+# 域名嗅探：客户端以真实 IP 直连时通过 TLS SNI / HTTP Host 还原域名
+sniffer:
+  enable: true
+  parse-pure-ip: true
+  sniff:
+    TLS:
+      ports: [443, 8443]
+    HTTP:
+      ports: [80, 8080]
 
 # DNS 设置
 dns:
@@ -289,6 +313,21 @@ proxy-groups:
 
 # 规则
 rules:
+  # 内网/AI 平台直连（放在所有代理规则之前）
+  - DOMAIN-SUFFIX,openxlab.org.cn,DIRECT
+  - DOMAIN-SUFFIX,intern-ai.org.cn,DIRECT
+  # IP 兜底：discovery-api.intern-ai.org.cn 当前真实 IP（阿里云上海）
+  - IP-CIDR,47.100.69.224/32,DIRECT,no-resolve
+  # 股票行情 & 研报数据源（全部走直连）
+  - DOMAIN-SUFFIX,sina.com.cn,DIRECT
+  - DOMAIN-SUFFIX,sinajs.cn,DIRECT
+  - DOMAIN-SUFFIX,eastmoney.com,DIRECT
+  - DOMAIN-SUFFIX,sse.com.cn,DIRECT
+  - DOMAIN-SUFFIX,szse.cn,DIRECT
+  - DOMAIN-SUFFIX,gtimg.cn,DIRECT
+  - DOMAIN-SUFFIX,finance.qq.com,DIRECT
+  - DOMAIN-SUFFIX,10jqka.com.cn,DIRECT
+  - DOMAIN-SUFFIX,baostock.com,DIRECT
   # 直连
   - DOMAIN-SUFFIX,cn,🚀 节点选择
   - DOMAIN-KEYWORD,baidu,🚀 节点选择

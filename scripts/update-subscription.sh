@@ -25,7 +25,7 @@ fi
 echo "正在更新订阅..."
 
 # 下载订阅配置
-if curl -fsSL "$SUBSCRIPTION_URL" -o "$RAW_FILE"; then
+if curl -fsSL -A "v2rayN/6.31" "$SUBSCRIPTION_URL" -o "$RAW_FILE"; then
     echo "订阅下载成功，正在转换配置..."
 
     # 调用 Python 转换脚本

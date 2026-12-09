@@ -1,0 +1,15 @@
+[Unit]
+Description=Mihomo 9090 UI Proxy & Subscription Updater
+After=network.target mihomo.service
+Wants=mihomo.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/proxy_find
+ExecStart=/usr/bin/python3 /root/proxy_find/scripts/ui-proxy.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

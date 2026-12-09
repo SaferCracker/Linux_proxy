@@ -21,10 +21,12 @@ COPY bin/mihomo /app/bin/mihomo
 COPY config/ui /app/config/ui
 COPY config/Country.mmdb /app/config/Country.mmdb
 COPY scripts/convert-subscription.py /app/scripts/
+COPY scripts/ui-proxy.py /app/scripts/
+COPY scripts/sub-ui.js /app/scripts/
 COPY docker-entrypoint.sh /app/
 
 # 设置权限
-RUN chmod +x /app/bin/mihomo /app/docker-entrypoint.sh
+RUN chmod +x /app/bin/mihomo /app/docker-entrypoint.sh /app/scripts/ui-proxy.py
 
 # 环境变量
 ENV SUBSCRIPTION_URL=""

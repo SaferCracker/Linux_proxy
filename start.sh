@@ -52,9 +52,9 @@ SUBSCRIPTION_URL=$(head -n 1 "$SUBSCRIPTION_FILE")
 
 # 尝试使用代理获取（如果代理已运行）
 if curl -s -x http://127.0.0.1:7890 --connect-timeout 3 -I "http://www.gstatic.com/generate_204" > /dev/null 2>&1; then
-    curl -s -x http://127.0.0.1:7890 -o "$CONFIG_DIR/subscription_raw.txt" "$SUBSCRIPTION_URL"
+    curl -s -A "v2rayN/6.31" -x http://127.0.0.1:7890 -o "$CONFIG_DIR/subscription_raw.txt" "$SUBSCRIPTION_URL"
 else
-    curl -s -o "$CONFIG_DIR/subscription_raw.txt" "$SUBSCRIPTION_URL"
+    curl -s -A "v2rayN/6.31" -o "$CONFIG_DIR/subscription_raw.txt" "$SUBSCRIPTION_URL"
 fi
 
 if [ ! -s "$CONFIG_DIR/subscription_raw.txt" ]; then
@@ -62,15 +62,10 @@ if [ ! -s "$CONFIG_DIR/subscription_raw.txt" ]; then
     exit 1
 fi
 
-# 转换订阅为配置
+# 转换订阅为配置（Mihomo API 监听内部 127.0.0.1:9091，由 ui-proxy 接管 0.0.0.0:9090）
 echo -e "${GREEN}[INFO]${NC} 生成配置文件..."
-python3 "$PROJECT_DIR/scripts/convert-subscription.py" "$CONFIG_DIR/subscription_raw.txt" "$CONFIG_FILE"
-
-# 添加面板配置
-sed -i '/^external-controller:/a external-ui: ui\nsecret: "proxy123"' "$CONFIG_FILE" 2>/dev/null || true
-
-# 确保 external-controller 允许外部访问
-sed -i 's/external-controller: 127.0.0.1:9090/external-controller: 0.0.0.0:9090/' "$CONFIG_FILE"
+EXTERNAL_CONTROLLER="127.0.0.1:9091" SECRET="${SECRET:-proxy123}" \
+    python3 "$PROJECT_DIR/scripts/convert-subscription.py" "$CONFIG_DIR/subscription_raw.txt" "$CONFIG_FILE"
 
 # 检查 GeoIP 数据库
 if [ ! -f "$CONFIG_DIR/Country.mmdb" ]; then
@@ -103,9 +98,35 @@ EOF
     systemctl enable mihomo
 fi
 
+# 安装 UI 反代与订阅更新服务（监听 0.0.0.0:9090 -> 127.0.0.1:9091）
+if [ ! -f /etc/systemd/system/mihomo-ui-proxy.service ]; then
+    echo -e "${GREEN}[INFO]${NC} 安装 mihomo-ui-proxy systemd 服务..."
+    RUN_USER="$(stat -c '%U' "$PROJECT_DIR" 2>/dev/null || echo root)"
+    cat > /etc/systemd/system/mihomo-ui-proxy.service << EOF
+[Unit]
+Description=Mihomo 9090 UI Proxy & Subscription Updater
+After=network.target mihomo.service
+Wants=mihomo.service
+
+[Service]
+Type=simple
+User=$RUN_USER
+WorkingDirectory=$PROJECT_DIR
+ExecStart=/usr/bin/python3 $PROJECT_DIR/scripts/ui-proxy.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    systemctl daemon-reload
+    systemctl enable mihomo-ui-proxy
+fi
+
 # 启动服务
 echo -e "${GREEN}[INFO]${NC} 启动代理服务..."
 systemctl restart mihomo
+systemctl restart mihomo-ui-proxy
 sleep 2
 
 # 检查服务状态
