@@ -903,8 +903,16 @@
 
     closeBtn.addEventListener("click", closeModal);
     cancelBtn.addEventListener("click", closeModal);
-    backdrop.addEventListener("click", (e) => {
-      if (e.target === backdrop) closeModal();
+    let backdropPointerDown = false;
+    backdrop.addEventListener("pointerdown", (e) => {
+      backdropPointerDown = e.target === backdrop;
+    });
+    backdrop.addEventListener("pointerup", (e) => {
+      if (backdropPointerDown && e.target === backdrop) closeModal();
+      backdropPointerDown = false;
+    });
+    backdrop.addEventListener("pointercancel", () => {
+      backdropPointerDown = false;
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && backdrop.classList.contains("open")) closeModal();
